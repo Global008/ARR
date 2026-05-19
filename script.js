@@ -167,41 +167,75 @@ function initSkillBars() {
     });
 }
 
-// Contact Form
+// Contact Form - গুগল শিট এবং টেলিগ্রাম ইন্টিগ্রেশন এখানে করা হয়েছে
 function initContactForm() {
     const contactForm = document.getElementById('contactForm');
+    if (!contactForm) return;
     
     contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         
-        // Get form data
-        const formData = new FormData(contactForm);
-        const formValues = Object.fromEntries(formData.entries());
-        
-        // In a real application, you would send this data to a server
-        console.log('Form submitted:', formValues);
-        
-        // Show success message
+        // সাবমিট বাটন লোডিং স্টেট অ্যানিমেশন
         const submitButton = contactForm.querySelector('.submit-button');
         const originalText = submitButton.querySelector('span').textContent;
         const originalIcon = submitButton.querySelector('i').className;
         
-        submitButton.querySelector('span').textContent = 'Message Sent!';
-        submitButton.querySelector('i').className = 'fas fa-check';
-        submitButton.style.background = '#10b981';
+        submitButton.querySelector('span').textContent = 'Sending...';
+        submitButton.querySelector('i').className = 'fas fa-spinner fa-spin';
+        submitButton.disabled = true;
         
-        // Reset form
-        contactForm.reset();
+        // ফর্ম ডেটা অবজেক্ট তৈরি
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            subject: document.getElementById('subject').value,
+            message: document.getElementById('message').value
+        };
         
-        // Reset button after 3 seconds
-        setTimeout(() => {
+        // ⚠️ আপনার Google Apps Script থেকে প্রাপ্ত Web App URL-টি নিচে বসান
+        const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+        
+        // গুগল অ্যাপস স্ক্রিপ্টে ডেটা পাঠানো (no-cors মোড ব্যবহার করা হয়েছে CORS ইস্যু এড়াতে)
+        fetch(webAppUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            cache: 'no-cache',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(() => {
+            // সফলভাবে মেসেজ পাঠানো সম্পন্ন হলে UI পরিবর্তন
+            submitButton.querySelector('span').textContent = 'Message Sent!';
+            submitButton.querySelector('i').className = 'fas fa-check';
+            submitButton.style.background = '#10b981';
+            
+            // ফর্ম ইনপুট রিসেট এবং ফোকাস ইফেক্ট রিমুভ করা
+            contactForm.reset();
+            const formInputs = document.querySelectorAll('.form-group');
+            formInputs.forEach(input => input.classList.remove('focused'));
+            
+            // ৩ সেকেন্ড পর বাটনকে আবার আগের স্বাভাবিক অবস্থায় ফিরিয়ে আনা
+            setTimeout(() => {
+                submitButton.querySelector('span').textContent = originalText;
+                submitButton.querySelector('i').className = originalIcon;
+                submitButton.style.background = '';
+                submitButton.disabled = false;
+            }, 3000);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Something went wrong. Please try again.');
+            
+            // এরর আসলে বাটন রিবুট করা
             submitButton.querySelector('span').textContent = originalText;
             submitButton.querySelector('i').className = originalIcon;
-            submitButton.style.background = '';
-        }, 3000);
+            submitButton.disabled = false;
+        });
     });
     
-    // Form input animations
+    // Form input animations (পূর্বের মতই অক্ষুণ্ণ রয়েছে)
     const formInputs = document.querySelectorAll('.form-group input, .form-group textarea');
     
     formInputs.forEach(input => {
@@ -244,6 +278,7 @@ function initScrollAnimations() {
 // Background Particles
 function initParticles() {
     const particlesContainer = document.getElementById('particles');
+    if (!particlesContainer) return;
     const particleCount = window.innerWidth > 768 ? 50 : 20;
     
     for (let i = 0; i < particleCount; i++) {
