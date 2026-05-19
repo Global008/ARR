@@ -193,7 +193,7 @@ function initContactForm() {
         };
         
         // ⚠️ আপনার Google Apps Script থেকে প্রাপ্ত Web App URL-টি নিচে বসান
-        const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+        const webAppUrl = 'https://script.google.com/macros/s/AKfycbz1m7VnaHG1MX8fbF5rRX3x8-QS0sEW2YVFYI4u1fFOyqH--E26QkLg9J66kBCvzTN8Tw/exec';
         
         // গুগল অ্যাপস স্ক্রিপ্টে ডেটা পাঠানো (no-cors মোড ব্যবহার করা হয়েছে CORS ইস্যু এড়াতে)
         fetch(webAppUrl, {
